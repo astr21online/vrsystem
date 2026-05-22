@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR System</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  --orange:#F5620F;--orange-dark:#C44D0A;--orange-glow:rgba(245,98,15,0.25);
+  --yellow:#FFB800;--dark:#0F0F0F;--dark2:#181818;--dark3:#222222;--dark4:#2E2E2E;
+  --gray:#888;--gray2:#555;--light:#F0EDE8;--green:#2ECC71;--green-dark:#27AE60;
+  --red:#E74C3C;--blue:#3498DB;--purple:#9B59B6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--light);min-height:100vh;}
+
+/* LOGIN */
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
+.login-box{background:var(--dark2);border:1px solid var(--dark4);border-radius:8px;padding:40px 36px;width:100%;max-width:420px;}
+.login-logo{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;letter-spacing:3px;text-align:center;margin-bottom:8px;}
+.login-logo span{color:var(--orange);}
+.login-sub{text-align:center;color:var(--gray);font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:32px;}
+.login-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-bottom:6px;display:block;}
+.login-input{width:100%;background:var(--dark3);border:1px solid var(--dark4);border-radius:4px;color:var(--light);font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:600;padding:12px 16px;outline:none;margin-bottom:16px;transition:border-color 0.2s;}
+.login-input:focus{border-color:var(--orange);}
+.login-input::placeholder{color:var(--gray2);font-size:16px;}
+.login-select{width:100%;background:var(--dark3);border:1px solid var(--dark4);border-radius:4px;color:var(--light);font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;padding:12px 16px;outline:none;margin-bottom:20px;cursor:pointer;}
+.login-select option{background:var(--dark3);}
+.login-btn{width:100%;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px;border:none;border-radius:4px;background:var(--orange);color:white;cursor:pointer;transition:all 0.15s;}
+.login-btn:hover{background:var(--orange-dark);}
+.login-error{color:var(--red);font-size:13px;text-align:center;margin-top:12px;min-height:18px;}
+.login-admin-link{text-align:center;margin-top:16px;font-size:12px;color:var(--gray2);cursor:pointer;text-decoration:underline;}
+.login-admin-link:hover{color:var(--gray);}
+
+/* HEADER */
+header{background:var(--dark2);border-bottom:2px solid var(--orange);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+.logo span{color:var(--orange);}
+.header-info{display:flex;align-items:center;gap:16px;}
+.header-store{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);}
+.header-role{font-size:12px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;}
+.clock{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:600;color:var(--orange);letter-spacing:3px;}
+.btn-logout{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border:1px solid var(--gray2);border-radius:4px;background:transparent;color:var(--gray);cursor:pointer;transition:all 0.15s;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+/* TABS */
+.tabs{display:flex;background:var(--dark2);border-bottom:1px solid var(--dark4);padding:0 24px;}
+.tab{padding:14px 28px;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;color:var(--gray);border-bottom:3px solid transparent;transition:all 0.2s;user-select:none;}
+.tab:hover{color:var(--light);}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+.badge{display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:white;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;width:20px;height:20px;border-radius:50%;margin-left:6px;}
+
+/* MAIN */
+main{padding:24px;max-width:1200px;margin:0 auto;}
+.card{background:var(--dark2);border:1px solid var(--dark4);border-radius:6px;padding:20px;margin-bottom:20px;}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;color:var(--light);border-bottom:1px solid var(--dark4);padding-bottom:12px;display:flex;align-items:center;gap:10px;}
+.accent{color:var(--orange);}
+.form-row{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gray);}
+input[type="text"],input[type="number"],input[type="password"],input[type="date"]{background:var(--dark3);border:1px solid var(--dark4);border-radius:4px;color:var(--light);font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;padding:10px 14px;outline:none;transition:border-color 0.2s;width:100%;}
+input:focus{border-color:var(--orange);}
+input::placeholder{color:var(--gray2);font-size:15px;}
+
+/* BUTTONS */
+.btn{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:10px 22px;border:none;border-radius:4px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.btn-primary{background:var(--orange);color:white;}
+.btn-primary:hover{background:var(--orange-dark);}
+.btn-action{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 12px;border-radius:4px;cursor:pointer;transition:all 0.15s;border:none;}
+.btn-separating{background:transparent;color:var(--blue);border:1px solid var(--blue);}
+.btn-separating:hover{background:var(--blue);color:white;}
+.btn-ready{background:transparent;color:var(--purple);border:1px solid var(--purple);}
+.btn-ready:hover{background:var(--purple);color:white;}
+.btn-done{background:transparent;color:var(--green);border:1px solid var(--green);}
+.btn-done:hover{background:var(--green);color:white;}
+.btn-icon{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border-radius:4px;cursor:pointer;transition:all 0.15s;border:none;}
+.btn-edit{background:var(--dark4);color:var(--light);border:1px solid var(--gray2);}
+.btn-edit:hover{background:var(--blue);border-color:var(--blue);color:white;}
+.btn-report{background:var(--blue);color:white;}
+.btn-report:hover{background:#2980b9;}
+.btn-remove{background:transparent;color:var(--red);border:1px solid var(--red);}
+.btn-remove:hover{background:var(--red);color:white;}
+.btn-cancel{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 20px;border:1px solid var(--gray2);border-radius:4px;background:transparent;color:var(--gray);cursor:pointer;}
+.btn-cancel:hover{border-color:var(--light);color:var(--light);}
+.btn-csv{background:var(--orange);color:white;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 20px;border:none;border-radius:4px;cursor:pointer;}
+.btn-csv:hover{background:var(--orange-dark);}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-box{background:var(--dark2);border:1px solid var(--dark4);border-radius:6px;padding:16px;text-align:center;position:relative;overflow:hidden;}
+.stat-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-box.orange::before{background:var(--orange);}
+.stat-box.yellow::before{background:var(--yellow);}
+.stat-box.blue::before{background:var(--blue);}
+.stat-box.green::before{background:var(--green);}
+.stat-number{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;line-height:1;margin-bottom:4px;}
+.stat-box.orange .stat-number{color:var(--orange);}
+.stat-box.yellow .stat-number{color:var(--yellow);}
+.stat-box.blue .stat-number{color:var(--blue);}
+.stat-box.green .stat-number{color:var(--green);}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gray);}
+
+/* ORDERS */
+.orders-list{display:flex;flex-direction:column;gap:8px;}
+.order-item{background:var(--dark3);border:1px solid var(--dark4);border-radius:5px;padding:12px 16px;display:grid;grid-template-columns:70px 100px 1fr auto auto;align-items:center;gap:12px;}
+.order-item:hover{border-color:var(--gray2);}
+.order-item.separating{border-left:3px solid var(--blue);}
+.order-item.ready{border-left:3px solid var(--purple);}
+.order-item.done{opacity:0.4;border-left:3px solid var(--green);}
+.order-pager{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--orange);line-height:1;}
+.order-pager-label,.order-sale-label{font-size:10px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;}
+.order-sale{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:var(--light);}
+.order-time{font-size:11px;color:var(--gray);}
+.order-status{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:3px;white-space:nowrap;}
+.status-pending{background:rgba(245,98,15,0.15);color:var(--orange);border:1px solid rgba(245,98,15,0.3);}
+.status-separating{background:rgba(52,152,219,0.15);color:var(--blue);border:1px solid rgba(52,152,219,0.3);}
+.status-ready{background:rgba(155,89,182,0.15);color:var(--purple);border:1px solid rgba(155,89,182,0.3);}
+.status-done{background:rgba(46,204,113,0.15);color:var(--green);border:1px solid rgba(46,204,113,0.3);}
+.order-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.section-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:12px;padding-left:4px;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray2);}
+.empty-state-icon{font-size:48px;margin-bottom:12px;opacity:0.4;}
+.empty-state-text{font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:2px;text-transform:uppercase;}
+
+/* TOAST */
+.toast-container{position:fixed;top:80px;right:24px;z-index:9000;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--dark2);border:1px solid var(--dark4);border-left:4px solid var(--orange);border-radius:5px;padding:14px 18px;min-width:280px;animation:toastIn 0.3s ease;box-shadow:0 8px 30px rgba(0,0,0,0.5);}
+.toast.success{border-left-color:var(--green);}
+.toast.warning{border-left-color:var(--yellow);}
+.toast-title{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;}
+.toast-msg{font-size:13px;color:var(--gray);}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+/* ADMIN */
+.admin-wrap{padding:24px;max-width:960px;margin:0 auto;}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid var(--orange);}
+.admin-title{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;letter-spacing:3px;text-transform:uppercase;}
+.admin-title span{color:var(--orange);}
+.add-store-box{background:var(--dark2);border:1px solid var(--orange);border-radius:6px;padding:20px;margin-bottom:28px;}
+.add-form-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;align-items:end;}
+.stores-list{display:flex;flex-direction:column;gap:10px;}
+.store-card{background:var(--dark2);border:1px solid var(--dark4);border-radius:6px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:border-color 0.2s;}
+.store-card:hover{border-color:var(--gray2);}
+.store-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:var(--light);margin-bottom:6px;}
+.store-codes{display:flex;gap:20px;flex-wrap:wrap;}
+.store-code-item{font-size:12px;color:var(--gray);}
+.store-code-item strong{color:var(--light);font-family:'Barlow Condensed',sans-serif;font-size:15px;letter-spacing:1px;}
+.store-btns{display:flex;gap:8px;flex-shrink:0;}
+.security-box{background:var(--dark2);border:1px solid var(--gray2);border-radius:6px;padding:20px;margin-top:28px;}
+.pass-form-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:8000;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal-bg.open{display:flex;}
+.modal-box{background:var(--dark2);border:1px solid var(--dark4);border-radius:8px;padding:28px;width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,0.8);}
+.modal-box.wide{max-width:800px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;color:var(--light);padding-bottom:12px;border-bottom:1px solid var(--dark4);}
+.modal-title span{color:var(--orange);}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--dark4);}
+
+/* REPORT */
+.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.rep-stat{background:var(--dark3);border-radius:5px;padding:14px;text-align:center;border-top:3px solid var(--orange);}
+.rep-stat-num{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;color:var(--orange);}
+.rep-stat-label{font-size:10px;color:var(--gray);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.rep-table{width:100%;border-collapse:collapse;}
+.rep-table th{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray);padding:7px 8px;text-align:left;border-bottom:1px solid var(--dark4);}
+.rep-table td{padding:7px 8px;border-bottom:1px solid var(--dark3);font-size:12px;color:var(--light);}
+.rep-table tr:last-child td{border-bottom:none;}
+.rep-table .avg-row td{border-top:2px solid var(--orange);color:var(--orange);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;}
+.rep-empty{text-align:center;padding:32px;color:var(--gray2);font-size:14px;}
+
+@media(max-width:700px){
+  .form-row{grid-template-columns:1fr 1fr;}
+  .form-row .btn{grid-column:span 2;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .order-item{grid-template-columns:60px 80px 1fr;}
+  .order-actions{grid-column:span 3;justify-content:flex-end;}
+  .order-status{display:none;}
+  .add-form-grid{grid-template-columns:1fr 1fr;}
+  .add-form-grid .btn{grid-column:span 2;}
+  .store-card{flex-direction:column;align-items:flex-start;}
+  .pass-form-grid{grid-template-columns:1fr 1fr;}
+  .pass-form-grid .btn{grid-column:span 2;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-screen">
+    <div class="login-box">
+      <div class="login-logo">VR <span>System</span></div>
+      <div class="login-sub">Sistema de Gestão de Pedidos</div>
+      <label class="login-label">Loja</label>
+      <select class="login-select" id="loginStore"></select>
+      <label class="login-label">Código de Acesso</label>
+      <input type="password" class="login-input" id="loginCode" placeholder="••••" maxlength="20">
+      <button class="login-btn" onclick="doLogin()">Entrar</button>
+      <div class="login-error" id="loginError"></div>
+      <div class="login-admin-link" onclick="showAdminLogin()">⚙ Acesso Administrador</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLoginScreen" style="display:none">
+  <div class="login-screen">
+    <div class="login-box">
+      <div class="login-logo">VR <span>Admin</span></div>
+      <div class="login-sub">Painel de Administração</div>
+      <label class="login-label">Código Admin</label>
+      <input type="password" class="login-input" id="adminCode" placeholder="••••" maxlength="30">
+      <button class="login-btn" onclick="doAdminLogin()">Entrar</button>
+      <div class="login-error" id="adminError"></div>
+      <div class="login-admin-link" onclick="showLogin()">← Voltar ao Login</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- APP HEADER -->
+<header id="appHeader" style="display:none">
+  <div class="logo">VR <span>System</span></div>
+  <div class="header-info">
+    <div>
+      <div class="header-store" id="headerStore"></div>
+      <div class="header-role" id="headerRole"></div>
+    </div>
+    <div class="clock" id="clock">00:00</div>
+    <button class="btn-logout" onclick="doLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="tabs" id="appTabs" style="display:none">
+  <div class="tab active">📦 Logística <span class="badge" id="badge-log" style="display:none">0</span></div>
+</div>
+
+<!-- VENDEDOR -->
+<main id="vendedorPanel" style="display:none">
+  <div class="card">
+    <div class="card-title"><span class="accent">+</span> Novo Pedido</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nº Venda</label>
+        <input type="text" id="input-sale" placeholder="Ex: 12345" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label>Nº Pager</label>
+        <input type="number" id="input-pager" placeholder="Ex: 7" min="1" max="999">
+      </div>
+      <button class="btn btn-primary" onclick="addOrder()">Registar</button>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--gray)">💡 Após registar, a logística é notificada automaticamente.</div>
+  </div>
+</main>
+
+<!-- LOGISTICA -->
+<main id="logisticaPanel" style="display:none">
+  <div class="stats-row">
+    <div class="stat-box orange"><div class="stat-number" id="ls-total">0</div><div class="stat-label">Total</div></div>
+    <div class="stat-box yellow"><div class="stat-number" id="ls-pending">0</div><div class="stat-label">Pendentes</div></div>
+    <div class="stat-box blue"><div class="stat-number" id="ls-separating">0</div><div class="stat-label">Em Separação</div></div>
+    <div class="stat-box green"><div class="stat-number" id="ls-done">0</div><div class="stat-label">Entregues</div></div>
+  </div>
+  <div class="orders-list" id="log-orders"></div>
+</main>
+
+<!-- GESTOR -->
+<main id="gestorPanel" style="display:none">
+  <div class="card">
+    <div class="card-title"><span class="accent">📊</span> Relatório — <span id="gestor-store-name"></span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:flex-end;margin-bottom:20px;">
+      <div class="form-group">
+        <label>Data Início</label>
+        <input type="date" id="gestor-date-from" style="font-size:15px;padding:9px 12px">
+      </div>
+      <div class="form-group">
+        <label>Data Fim</label>
+        <input type="date" id="gestor-date-to" style="font-size:15px;padding:9px 12px">
+      </div>
+      <button class="btn btn-primary" onclick="renderGestorReport()">Ver Relatório</button>
+    </div>
+    <div id="gestor-content"></div>
+    <div style="margin-top:16px;">
+      <button class="btn-csv" id="btn-gestor-csv" onclick="downloadGestorCSV()" style="display:none">⬇ Google Sheets (CSV)</button>
+    </div>
+  </div>
+</main>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" style="display:none">
+  <header>
+    <div class="logo">VR <span>Admin</span></div>
+    <div class="header-info">
+      <div class="clock" id="clockAdmin">00:00</div>
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </header>
+  <div class="admin-wrap">
+    <div class="add-store-box">
+      <div class="card-title"><span class="accent">+</span> Nova Loja</div>
+      <div class="add-form-grid">
+        <div class="form-group">
+          <label>Nome da Loja</label>
+          <input type="text" id="new-name" placeholder="Ex: Lisboa Centro" style="font-size:15px;padding:9px 12px">
+        </div>
+        <div class="form-group">
+          <label>Cód. Vendedor</label>
+          <input type="text" id="new-cv" placeholder="Ex: V001" style="font-size:15px;padding:9px 12px" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label>Cód. Logística</label>
+          <input type="text" id="new-cl" placeholder="Ex: L001" style="font-size:15px;padding:9px 12px" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label>Cód. Gestor</label>
+          <input type="text" id="new-cg" placeholder="Ex: G001" style="font-size:15px;padding:9px 12px" maxlength="10">
+        </div>
+        <button class="btn btn-primary" onclick="addStore()">Adicionar</button>
+      </div>
+    </div>
+    <div class="section-title">Lojas Configuradas</div>
+    <div class="stores-list" id="storesList"></div>
+    <div class="security-box">
+      <div class="card-title" style="margin-bottom:16px"><span class="accent">🔒</span> Alterar Código Admin</div>
+      <div class="pass-form-grid">
+        <div class="form-group">
+          <label>Nova Password</label>
+          <input type="password" id="new-pass" placeholder="Nova password" style="font-size:15px;padding:9px 12px" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>Confirmar</label>
+          <input type="password" id="confirm-pass" placeholder="Repetir" style="font-size:15px;padding:9px 12px" maxlength="30">
+        </div>
+        <button class="btn btn-primary" onclick="changeAdminPass()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Editar <span>Loja</span></div>
+    <input type="hidden" id="edit-id">
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Nome da Loja</label>
+      <input type="text" id="edit-name" style="font-size:15px;padding:9px 12px">
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Código Vendedor</label>
+      <input type="text" id="edit-cv" style="font-size:15px;padding:9px 12px" maxlength="10">
+    </div>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Código Logística</label>
+      <input type="text" id="edit-cl" style="font-size:15px;padding:9px 12px" maxlength="10">
+    </div>
+    <div class="form-group" style="margin-bottom:4px">
+      <label>Código Gestor</label>
+      <input type="text" id="edit-cg" style="font-size:15px;padding:9px 12px" maxlength="10">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('editModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Guardar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal-box wide">
+    <div class="modal-title">📊 Relatório — <span id="rep-store-name">—</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:flex-end;margin-bottom:20px;">
+      <div class="form-group">
+        <label>Data Início</label>
+        <input type="date" id="rep-date-from" style="font-size:15px;padding:9px 12px">
+      </div>
+      <div class="form-group">
+        <label>Data Fim</label>
+        <input type="date" id="rep-date-to" style="font-size:15px;padding:9px 12px">
+      </div>
+      <button class="btn btn-primary" onclick="loadReport()">Ver Relatório</button>
+    </div>
+    <div id="rep-content"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('reportModal')">Fechar</button>
+      <button class="btn-csv" id="btn-csv" onclick="downloadCSV()" style="display:none">⬇ Google Sheets (CSV)</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+var FC = {
+  apiKey: "AIzaSyBOHevjC3CCnMDKpL_aifdLs4Iq5MIfoRE",
+  authDomain: "vrsystem.firebaseapp.com",
+  databaseURL: "https://vrsystem-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "vrsystem",
+  storageBucket: "vrsystem.firebasestorage.app",
+  messagingSenderId: "694169148135",
+  appId: "1:694169148135:web:99ae186adb7789b7406042"
+};
+firebase.initializeApp(FC);
+var db = firebase.database();
+
+// DB helpers
+function getAdminCode(cb) { db.ref('config/adminCode').once('value', function(s){ cb(s.val() || 'LMPT@2030'); }); }
+function getStores(cb) { db.ref('stores').once('value', function(s){ var a=[]; s.forEach(function(c){ a.push(c.val()); }); cb(a); }); }
+function getOrders(sid, cb) { db.ref('orders/'+sid).once('value', function(s){ var a=[]; s.forEach(function(c){ a.push(c.val()); }); cb(a); }); }
+
+// State
+var session = {}, unsubOrders = null, repStoreId = null, repData = [], gestorData = [], lastPendingCount = -1;
+
+// Clock
+function updateClock() {
+  var n = new Date();
+  var t = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+  var el = document.getElementById('clock'); if (el) el.textContent = t;
+  var e2 = document.getElementById('clockAdmin'); if (e2) e2.textContent = t;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// Sound
+function playAlert() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(t) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'square'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.4, ctx.currentTime + t);
+      g.gain.setValueAtTime(0, ctx.currentTime + t + 0.18);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.22);
+    }
+    beep(0); beep(0.3); beep(0.6);
+  } catch(e) {}
+}
+
+// Utils
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmtSec(s) {
+  if (s < 60) return s + 's';
+  var m = Math.floor(s/60), r = s % 60;
+  return r > 0 ? m + 'min ' + r + 's' : m + 'min';
+}
+function avgDur(arr) {
+  var v = arr.filter(function(x){ return x !== null; });
+  if (!v.length) return '—';
+  var a = Math.floor(v.reduce(function(x,y){ return x+y; }, 0) / v.length);
+  return fmtSec(a);
+}
+
+// Show/hide
+function hideAll() {
+  ['loginScreen','adminLoginScreen','appHeader','appTabs','vendedorPanel','logisticaPanel','gestorPanel','adminPanel'].forEach(function(id){
+    document.getElementById(id).style.display = 'none';
+  });
+}
+function showLogin() {
+  hideAll();
+  document.getElementById('loginScreen').style.display = 'block';
+  getStores(function(stores) {
+    var sel = document.getElementById('loginStore');
+    if (stores.length === 0) {
+      sel.innerHTML = '<option value="">Sem lojas configuradas</option>';
+    } else {
+      sel.innerHTML = stores.map(function(s){ return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('');
+    }
+  });
+}
+function showAdminLogin() {
+  hideAll();
+  document.getElementById('adminLoginScreen').style.display = 'block';
+}
+
+// Login
+function doLogin() {
+  var sid = document.getElementById('loginStore').value;
+  var code = document.getElementById('loginCode').value.trim();
+  var err = document.getElementById('loginError');
+  if (!sid) { err.textContent = 'Sem lojas.'; return; }
+  db.ref('stores/' + sid).once('value', function(snap) {
+    var store = snap.val();
+    if (!store) { err.textContent = 'Loja não encontrada.'; return; }
+    var role = code === store.codeVendor ? 'vendedor' : code === store.codeLog ? 'logistica' : code === store.codeManager ? 'gestor' : null;
+    if (!role) { err.textContent = 'Código incorreto.'; return; }
+    document.getElementById('loginCode').value = '';
+    err.textContent = '';
+    session = { role: role, storeId: store.id, storeName: store.name };
+    startApp();
+  });
+}
+function doAdminLogin() {
+  var code = document.getElementById('adminCode').value.trim();
+  var err = document.getElementById('adminError');
+  getAdminCode(function(ac) {
+    if (code !== ac) { err.textContent = 'Código incorreto.'; return; }
+    document.getElementById('adminCode').value = '';
+    err.textContent = '';
+    session = { role: 'admin' };
+    startApp();
+  });
+}
+document.getElementById('loginCode').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+document.getElementById('adminCode').addEventListener('keydown', function(e){ if (e.key === 'Enter') doAdminLogin(); });
+
+// Start app
+function startApp() {
+  hideAll();
+  if (session.role === 'admin') {
+    document.getElementById('adminPanel').style.display = 'block';
+    renderAdmin(); return;
+  }
+  document.getElementById('appHeader').style.display = 'flex';
+  document.getElementById('headerStore').textContent = session.storeName;
+  document.getElementById('headerRole').textContent =
+    session.role === 'vendedor' ? 'Vendedor' : session.role === 'gestor' ? 'Gestor' : 'Logistica';
+  if (session.role === 'vendedor') {
+    document.getElementById('vendedorPanel').style.display = 'block';
+  } else if (session.role === 'gestor') {
+    document.getElementById('gestorPanel').style.display = 'block';
+    document.getElementById('gestor-store-name').textContent = session.storeName;
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('gestor-date-from').value = today;
+    document.getElementById('gestor-date-to').value = today;
+  } else {
+    document.getElementById('appTabs').style.display = 'flex';
+    document.getElementById('logisticaPanel').style.display = 'block';
+    startRealtime();
+  }
+}
+function doLogout() {
+  if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+  session = {}; showLogin();
+}
+
+// Realtime
+function startRealtime() {
+  var ref = db.ref('orders/' + session.storeId);
+  var listener = ref.on('value', function(snap) {
+    var orders = [];
+    snap.forEach(function(c){ orders.push(c.val()); });
+    var today = todayStr();
+    var tod = orders.filter(function(o){
+      var d = new Date(o.timestamp);
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') === today;
+    });
+    tod.sort(function(a,b){ return b.timestamp - a.timestamp; });
+    var pending = tod.filter(function(o){ return o.status === 'pending'; }).length;
+    if (lastPendingCount >= 0 && pending > lastPendingCount) {
+      playAlert(); showToast('Novo Pedido', 'Novo pedido para separar!', 'warning');
+    }
+    lastPendingCount = pending;
+    renderLogistica(tod);
+  });
+  unsubOrders = function(){ ref.off('value', listener); };
+}
+
+// Add order
+function addOrder() {
+  var sale = document.getElementById('input-sale').value.trim();
+  var pager = document.getElementById('input-pager').value.trim();
+  if (!sale) { showToast('Obrigatorio', 'Insere o numero de venda.', ''); return; }
+  if (!pager) { showToast('Obrigatorio', 'Insere o numero do pager.', ''); return; }
+  db.ref('orders/' + session.storeId).once('value', function(snap) {
+    var dup = false;
+    snap.forEach(function(c){ var o = c.val(); if (o.pager == pager && o.status !== 'done') dup = true; });
+    if (dup) { showToast('Pager em uso', 'Este pager ja esta activo.', ''); return; }
+    var now = new Date(), id = Date.now().toString();
+    var order = {
+      id: id, sale: sale, pager: parseInt(pager), status: 'pending',
+      timestamp: now.getTime(),
+      time: String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0')
+    };
+    db.ref('orders/' + session.storeId + '/' + id).set(order, function(err) {
+      if (err) { showToast('Erro', 'Falha ao registar.', ''); return; }
+      document.getElementById('input-sale').value = '';
+      document.getElementById('input-pager').value = '';
+      document.getElementById('input-sale').focus();
+      showToast('Registado', 'Venda ' + sale + ' Pager ' + pager, 'success');
+    });
+  });
+}
+
+// Mark status
+function markStatus(id, newStatus) {
+  var now = new Date();
+  var timeStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  var data = { status: newStatus };
+  if (newStatus === 'separating') { data.separatingTime = timeStr; data.separatingTimestamp = now.getTime(); }
+  else if (newStatus === 'ready') { data.readyTime = timeStr; data.readyTimestamp = now.getTime(); }
+  else if (newStatus === 'done') { data.doneTime = timeStr; data.doneTimestamp = now.getTime(); }
+  db.ref('orders/' + session.storeId + '/' + id).update(data);
+}
+
+// Render logistica
+function renderLogistica(orders) {
+  var pending = orders.filter(function(o){ return o.status === 'pending'; });
+  var separating = orders.filter(function(o){ return o.status === 'separating'; });
+  var ready = orders.filter(function(o){ return o.status === 'ready'; });
+  var done = orders.filter(function(o){ return o.status === 'done'; });
+  var active = pending.length + separating.length + ready.length;
+  document.getElementById('ls-total').textContent = orders.length;
+  document.getElementById('ls-pending').textContent = pending.length;
+  document.getElementById('ls-separating').textContent = separating.length + ready.length;
+  document.getElementById('ls-done').textContent = done.length;
+  var badge = document.getElementById('badge-log');
+  badge.style.display = active > 0 ? 'inline-flex' : 'none';
+  badge.textContent = active;
+  var html = '';
+  if (orders.length === 0) {
+    html = '<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-text">Sem pedidos hoje</div></div>';
+  } else {
+    if (ready.length > 0) { html += '<div class="section-title">Prontos (' + ready.length + ')</div>'; ready.forEach(function(o){ html += orderCard(o); }); }
+    if (separating.length > 0) { html += '<div class="section-title" style="margin-top:16px">Em Separacao (' + separating.length + ')</div>'; separating.forEach(function(o){ html += orderCard(o); }); }
+    if (pending.length > 0) { html += '<div class="section-title" style="margin-top:16px">Pendentes (' + pending.length + ')</div>'; pending.forEach(function(o){ html += orderCard(o); }); }
+    if (done.length > 0) { html += '<div class="section-title" style="margin-top:24px">Entregues (' + done.length + ')</div>'; done.forEach(function(o){ html += orderCard(o); }); }
+  }
+  document.getElementById('log-orders').innerHTML = html;
+}
+
+function orderCard(o) {
+  var sL = { pending:'Pendente', separating:'Em Separacao', ready:'Pronto', done:'Entregue' };
+  var sC = { pending:'status-pending', separating:'status-separating', ready:'status-ready', done:'status-done' };
+  var iC = { pending:'order-item', separating:'order-item separating', ready:'order-item ready', done:'order-item done' };
+  var tI = {
+    pending: 'Registado as ' + o.time,
+    separating: 'Separacao as ' + o.separatingTime,
+    ready: 'Pronto as ' + o.readyTime,
+    done: 'Entregue as ' + o.doneTime
+  };
+  var ac = '';
+  if (o.status === 'pending') {
+    ac = '<button class="btn-action btn-separating" onclick="markStatus(\'' + o.id + '\',\'separating\')">A Separar</button>' +
+         '<button class="btn-action btn-done" onclick="markStatus(\'' + o.id + '\',\'done\')">Entregue</button>';
+  } else if (o.status === 'separating') {
+    ac = '<button class="btn-action btn-ready" onclick="markStatus(\'' + o.id + '\',\'ready\')">Pronto</button>' +
+         '<button class="btn-action btn-done" onclick="markStatus(\'' + o.id + '\',\'done\')">Entregue</button>';
+  } else if (o.status === 'ready') {
+    ac = '<button class="btn-action btn-done" onclick="markStatus(\'' + o.id + '\',\'done\')">Entregue</button>';
+  }
+  return '<div class="' + iC[o.status] + '">' +
+    '<div><div class="order-pager">' + o.pager + '</div><div class="order-pager-label">Pager</div></div>' +
+    '<div><div class="order-sale">' + o.sale + '</div><div class="order-sale-label">Venda</div></div>' +
+    '<div><div class="order-time">' + tI[o.status] + '</div></div>' +
+    '<div class="order-status ' + sC[o.status] + '">' + sL[o.status] + '</div>' +
+    '<div class="order-actions">' + ac + '</div>' +
+    '</div>';
+}
+
+// Report builder
+function buildReportHTML(data, showDate) {
+  if (!data.length) return '<div class="rep-empty">Sem entregas neste periodo.</div>';
+  var t1a = [], t2a = [], t3a = [];
+  var rows = data.map(function(o, i) {
+    var t1 = null, t2 = null, t3 = null;
+    if (o.timestamp && o.separatingTimestamp) t1 = Math.floor((o.separatingTimestamp - o.timestamp) / 1000);
+    if (o.separatingTimestamp && o.readyTimestamp) t2 = Math.floor((o.readyTimestamp - o.separatingTimestamp) / 1000);
+    if (o.readyTimestamp && o.doneTimestamp) t3 = Math.floor((o.doneTimestamp - o.readyTimestamp) / 1000);
+    else if (!o.readyTimestamp && o.separatingTimestamp && o.doneTimestamp) t3 = Math.floor((o.doneTimestamp - o.separatingTimestamp) / 1000);
+    else if (!o.separatingTimestamp && o.timestamp && o.doneTimestamp) t3 = Math.floor((o.doneTimestamp - o.timestamp) / 1000);
+    t1a.push(t1); t2a.push(t2); t3a.push(t3);
+    var d = new Date(o.timestamp);
+    var ds = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+    var dc = showDate ? '<td>' + ds + '</td>' : '';
+    return '<tr><td>' + (i+1) + '</td>' + dc +
+      '<td>' + o.sale + '</td><td>' + o.pager + '</td><td>' + o.time + '</td>' +
+      '<td>' + (o.separatingTime || '-') + '</td><td>' + (o.readyTime || '-') + '</td><td>' + (o.doneTime || '-') + '</td>' +
+      '<td>' + (t1 !== null ? fmtSec(t1) : '-') + '</td>' +
+      '<td>' + (t2 !== null ? fmtSec(t2) : '-') + '</td>' +
+      '<td>' + (t3 !== null ? fmtSec(t3) : '-') + '</td></tr>';
+  });
+  var dh = showDate ? '<th>Data</th>' : '';
+  var adc = showDate ? '<td>-</td>' : '';
+  var avgRow = '<tr class="avg-row"><td>-</td>' + adc +
+    '<td colspan="6" style="text-align:right;padding-right:12px">Media:</td>' +
+    '<td>' + avgDur(t1a) + '</td><td>' + avgDur(t2a) + '</td><td>' + avgDur(t3a) + '</td></tr>';
+  return '<div class="report-summary">' +
+    '<div class="rep-stat"><div class="rep-stat-num">' + data.length + '</div><div class="rep-stat-label">Total</div></div>' +
+    '<div class="rep-stat"><div class="rep-stat-num">' + data[0].doneTime + '</div><div class="rep-stat-label">Primeira</div></div>' +
+    '<div class="rep-stat"><div class="rep-stat-num">' + data[data.length-1].doneTime + '</div><div class="rep-stat-label">Ultima</div></div>' +
+    '</div>' +
+    '<table class="rep-table"><thead><tr><th>#</th>' + dh +
+    '<th>Venda</th><th>Pager</th><th>Entrada</th><th>Em Sep.</th><th>Pronto</th><th>Entregue</th>' +
+    '<th>T.Espera</th><th>T.Separacao</th><th>T.Levant.</th></tr></thead><tbody>' +
+    rows.join('') + avgRow + '</tbody></table>';
+}
+
+// Load admin report
+function loadReport() {
+  var df = document.getElementById('rep-date-from').value;
+  var dt = document.getElementById('rep-date-to').value;
+  if (!df || !dt) { showToast('Seleciona as datas', '', ''); return; }
+  getOrders(repStoreId, function(orders) {
+    repData = orders.filter(function(o) {
+      if (o.status !== 'done') return false;
+      var d = new Date(o.timestamp);
+      var ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      return ds >= df && ds <= dt;
+    });
+    repData.sort(function(a,b){ return a.timestamp - b.timestamp; });
+    document.getElementById('rep-content').innerHTML = buildReportHTML(repData, df !== dt);
+    document.getElementById('btn-csv').style.display = repData.length > 0 ? 'inline-block' : 'none';
+  });
+}
+
+// Gestor report
+function renderGestorReport() {
+  var df = document.getElementById('gestor-date-from').value;
+  var dt = document.getElementById('gestor-date-to').value;
+  if (!df || !dt) { showToast('Seleciona as datas', '', ''); return; }
+  getOrders(session.storeId, function(orders) {
+    gestorData = orders.filter(function(o) {
+      if (o.status !== 'done') return false;
+      var d = new Date(o.timestamp);
+      var ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      return ds >= df && ds <= dt;
+    });
+    gestorData.sort(function(a,b){ return a.timestamp - b.timestamp; });
+    document.getElementById('gestor-content').innerHTML = buildReportHTML(gestorData, df !== dt);
+    document.getElementById('btn-gestor-csv').style.display = gestorData.length > 0 ? 'inline-block' : 'none';
+  });
+}
+
+// CSV export
+function exportCSV(data, storeName, df, dt) {
+  var pf = df.split('-'), pt = dt.split('-');
+  var label = df === dt ? pf[2]+'-'+pf[1]+'-'+pf[0] : pf[2]+'-'+pf[1]+'-'+pf[0]+'_a_'+pt[2]+'-'+pt[1]+'-'+pt[0];
+  var rows = data.map(function(o, i) {
+    var t1 = null, t2 = null, t3 = null;
+    if (o.timestamp && o.separatingTimestamp) t1 = Math.floor((o.separatingTimestamp - o.timestamp) / 1000);
+    if (o.separatingTimestamp && o.readyTimestamp) t2 = Math.floor((o.readyTimestamp - o.separatingTimestamp) / 1000);
+    if (o.readyTimestamp && o.doneTimestamp) t3 = Math.floor((o.doneTimestamp - o.readyTimestamp) / 1000);
+    else if (!o.readyTimestamp && o.separatingTimestamp && o.doneTimestamp) t3 = Math.floor((o.doneTimestamp - o.separatingTimestamp) / 1000);
+    else if (!o.separatingTimestamp && o.timestamp && o.doneTimestamp) t3 = Math.floor((o.doneTimestamp - o.timestamp) / 1000);
+    var d = new Date(o.timestamp);
+    var ds = String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    return [i+1, ds, o.sale, o.pager, o.time,
+      o.separatingTime || '-', o.readyTime || '-', o.doneTime || '-',
+      t1 !== null ? fmtSec(t1) : '-',
+      t2 !== null ? fmtSec(t2) : '-',
+      t3 !== null ? fmtSec(t3) : '-'].join(';');
+  });
+  var bom = '\uFEFF';
+  var header = '#;Data;Venda;Pager;Entrada;Em Separacao;Pronto;Entregue;T.Espera;T.Separacao;T.Levantamento';
+  var csv = bom + header + '\n' + rows.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'VRSystem_' + storeName.replace(/ /g, '_') + '_' + label + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function downloadCSV() { exportCSV(repData, document.getElementById('rep-store-name').textContent, document.getElementById('rep-date-from').value, document.getElementById('rep-date-to').value); }
+function downloadGestorCSV() { exportCSV(gestorData, session.storeName, document.getElementById('gestor-date-from').value, document.getElementById('gestor-date-to').value); }
+
+// Admin
+function renderAdmin() {
+  getStores(function(stores) {
+    var list = document.getElementById('storesList');
+    if (!stores.length) {
+      list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🏪</div><div class="empty-state-text">Sem lojas</div></div>';
+      return;
+    }
+    list.innerHTML = stores.map(function(s) {
+      var eid = s.id, en = s.name, ecv = s.codeVendor, ecl = s.codeLog, ecg = s.codeManager || '';
+      return '<div class="store-card">' +
+        '<div>' +
+          '<div class="store-name">' + s.name + '</div>' +
+          '<div class="store-codes">' +
+            '<div class="store-code-item">Vendedor: <strong>' + s.codeVendor + '</strong></div>' +
+            '<div class="store-code-item">Logistica: <strong>' + s.codeLog + '</strong></div>' +
+            '<div class="store-code-item">Gestor: <strong>' + (s.codeManager || '-') + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="store-btns">' +
+          '<button class="btn-icon btn-report" onclick="openReport(\'' + eid + '\',\'' + en + '\')">Relatorio</button>' +
+          '<button class="btn-icon btn-edit" onclick="openEdit(\'' + eid + '\',\'' + en + '\',\'' + ecv + '\',\'' + ecl + '\',\'' + ecg + '\')">Editar</button>' +
+          '<button class="btn-icon btn-remove" id="rm-' + eid + '" onclick="confirmRemove(\'' + eid + '\')">Remover</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  });
+}
+
+function addStore() {
+  var name = document.getElementById('new-name').value.trim();
+  var cv = document.getElementById('new-cv').value.trim();
+  var cl = document.getElementById('new-cl').value.trim();
+  var cg = document.getElementById('new-cg').value.trim();
+  if (!name || !cv || !cl || !cg) { showToast('Campos obrigatorios', 'Preenche todos os campos.', ''); return; }
+  var id = 'store_' + Date.now();
+  db.ref('stores/' + id).set({ id:id, name:name, codeVendor:cv, codeLog:cl, codeManager:cg }, function(err) {
+    if (err) { showToast('Erro', 'Falha ao adicionar.', ''); return; }
+    document.getElementById('new-name').value = '';
+    document.getElementById('new-cv').value = '';
+    document.getElementById('new-cl').value = '';
+    document.getElementById('new-cg').value = '';
+    showToast('Loja Adicionada', name, 'success');
+    renderAdmin();
+  });
+}
+
+function confirmRemove(id) {
+  var btn = document.getElementById('rm-' + id);
+  if (!btn) return;
+  if (btn.dataset.confirm === '1') {
+    db.ref('stores/' + id).remove();
+    showToast('Loja Removida', '', '');
+    renderAdmin();
+  } else {
+    btn.dataset.confirm = '1';
+    btn.textContent = 'Tens a certeza?';
+    btn.style.background = 'var(--red)'; btn.style.color = 'white';
+    setTimeout(function() {
+      if (btn) { btn.dataset.confirm = '0'; btn.textContent = 'Remover'; btn.style.background = ''; btn.style.color = ''; }
+    }, 3000);
+  }
+}
+
+function openEdit(id, name, cv, cl, cg) {
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-name').value = name;
+  document.getElementById('edit-cv').value = cv;
+  document.getElementById('edit-cl').value = cl;
+  document.getElementById('edit-cg').value = cg || '';
+  document.getElementById('editModal').classList.add('open');
+}
+function saveEdit() {
+  var id = document.getElementById('edit-id').value;
+  var name = document.getElementById('edit-name').value.trim();
+  var cv = document.getElementById('edit-cv').value.trim();
+  var cl = document.getElementById('edit-cl').value.trim();
+  var cg = document.getElementById('edit-cg').value.trim();
+  if (!name || !cv || !cl || !cg) { showToast('Campos obrigatorios', '', ''); return; }
+  db.ref('stores/' + id).update({ name:name, codeVendor:cv, codeLog:cl, codeManager:cg }, function(err) {
+    if (!err) { closeModal('editModal'); showToast('Atualizado', name, 'success'); renderAdmin(); }
+  });
+}
+
+function openReport(storeId, storeName) {
+  repStoreId = storeId; repData = [];
+  document.getElementById('rep-store-name').textContent = storeName;
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('rep-date-from').value = today;
+  document.getElementById('rep-date-to').value = today;
+  document.getElementById('rep-content').innerHTML = '';
+  document.getElementById('btn-csv').style.display = 'none';
+  document.getElementById('reportModal').classList.add('open');
+}
+
+function changeAdminPass() {
+  var np = document.getElementById('new-pass').value.trim();
+  var cp = document.getElementById('confirm-pass').value.trim();
+  if (!np) { showToast('Campo obrigatorio', '', ''); return; }
+  if (np !== cp) { showToast('Erro', 'Passwords nao coincidem.', ''); return; }
+  if (np.length < 6) { showToast('Erro', 'Minimo 6 caracteres.', ''); return; }
+  db.ref('config/adminCode').set(np, function(err) {
+    if (!err) {
+      document.getElementById('new-pass').value = '';
+      document.getElementById('confirm-pass').value = '';
+      showToast('Password Alterada', '', 'success');
+    }
+  });
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.getElementById('editModal').addEventListener('click', function(e){ if (e.target === this) closeModal('editModal'); });
+document.getElementById('reportModal').addEventListener('click', function(e){ if (e.target === this) closeModal('reportModal'); });
+
+function showToast(title, msg, type) {
+  var c = document.getElementById('toastContainer');
+  var t = document.createElement('div');
+  t.className = 'toast ' + type;
+  var h = '<div class="toast-title">' + title + '</div>';
+  h += '<div class="toast-msg">' + msg + '</div>';
+  t.innerHTML = h;
+  c.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 3500);
+}
+
+document.getElementById('input-sale').addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('input-pager').focus(); });
+document.getElementById('input-pager').addEventListener('keydown', function(e){ if (e.key === 'Enter') addOrder(); });
+
+showLogin();
+</script>
+</body>
+</html>
